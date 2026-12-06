@@ -1,0 +1,274 @@
+/* clowncar — prefix cs- */
+.cs-scene {
+  --cs-ch: clamp(78px, 14vh, 132px);                       /* clown height */
+  --cs-cw: min(calc(var(--cs-ch) * .74), 6.4vw);          /* clown width */
+  --cs-carw: min(calc(var(--cs-ch) * 2.6), 23vw);
+  position: absolute; inset: 0;
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 1.2vw; padding: 0 1.5vw 4vh;
+}
+.cs-slot { flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: center; height: 100%; }
+.cs-side { display: flex; align-items: flex-end; will-change: transform; }
+
+/* The big clickable target: planks of clowns + the car */
+.cs-group {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 14px 6px; border-radius: 36px;
+  background: rgba(255, 255, 255, .14); border: 4px dashed rgba(255, 255, 255, .6);
+}
+.cs-group.is-focused { background: rgba(255, 244, 224, .45); border-style: solid; border-color: #fff; }
+.cs-group.cs-counting { background: rgba(255, 244, 224, .5); }
+.cs-group.cs-winner { background: rgba(6, 214, 160, .35); border-color: #fff; border-style: solid; }
+
+.cs-rows {
+  width: calc(var(--cs-cw) * 5 + 30px); height: calc((var(--cs-ch) + 12px) * 2);
+  display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start;
+}
+.cs-row {
+  position: relative; display: flex; justify-content: center; gap: 2px; padding: 0 8px 12px;
+}
+.cs-row::after { /* striped circus plank the clowns balance on */
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; border-radius: 8px;
+  border: 3px solid var(--ink);
+  background: repeating-linear-gradient(-45deg, var(--gold) 0 10px, var(--red) 10px 20px);
+  box-shadow: 0 4px 0 rgba(61, 44, 78, .35);
+}
+
+.cs-clown { position: relative; width: var(--cs-cw); height: var(--cs-ch); cursor: pointer; z-index: 1; }
+.cs-clown.cs-hidden { visibility: hidden; }
+.cs-clown-in { width: 100%; height: 100%; transform-origin: 50% 100%; animation: cs-sway 2.2s ease-in-out infinite; }
+.cs-clown-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cs-clown .cs-nose { transform-box: fill-box; transform-origin: center; }
+.cs-clown.cs-honked .cs-nose { animation: cs-honk .35s ease-out; }
+.cs-clown.cs-honked .cs-clown-in { animation: cs-squish .35s ease-out; }
+.cs-clown.cs-lit .cs-clown-in { animation: cs-lit .7s ease-out; filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 6px var(--gold)); }
+.cs-clown.cs-dance .cs-clown-in { animation: cs-hop .55s ease-in-out infinite alternate; }
+.cs-clown.cs-dance .cs-arm-l, .cs-clown.cs-dance .cs-arm-r { transform-box: fill-box; }
+.cs-clown.cs-dance .cs-arm-l { transform-origin: 100% 0; animation: cs-armL .3s ease-in-out infinite alternate; }
+.cs-clown.cs-dance .cs-arm-r { transform-origin: 0 0; animation: cs-armR .3s ease-in-out infinite alternate; }
+
+.cs-num {
+  position: absolute; left: 50%; top: -8px; transform: translateX(-50%);
+  min-width: 38px; height: 38px; padding: 0 6px; border-radius: 19px;
+  background: #fff; border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink);
+  font-size: 24px; font-weight: 700; line-height: 32px; text-align: center; color: var(--ink);
+  animation: cs-numIn .35s cubic-bezier(.3, 1.8, .5, 1); pointer-events: none; z-index: 3;
+}
+
+/* Car */
+.cs-car { position: relative; width: var(--cs-carw); height: calc(var(--cs-carw) * 194 / 280); margin-top: -4px; }
+.cs-car-flip { width: 100%; height: 100%; transform-origin: 50% 90%; }
+.cs-car-svg { width: 100%; height: 100%; display: block; overflow: visible; transition: transform .4s ease-in-out; }
+.cs-side-r .cs-car-svg { transform: scaleX(-1); }
+.cs-side-l .cs-car.cs-turn .cs-car-svg { transform: scaleX(-1); }
+.cs-side-r .cs-car.cs-turn .cs-car-svg { transform: scaleX(1); }
+.cs-car-body { transform-box: view-box; transform-origin: 50% 90%; }
+.cs-wheel { transform-box: fill-box; transform-origin: center; }
+.cs-car.cs-driving .cs-wheel { animation: spin .45s linear infinite; }
+.cs-car.cs-driving .cs-car-body { animation: cs-bob .28s ease-in-out infinite alternate; }
+.cs-car.cs-park .cs-car-body { animation: cs-idle 1.6s ease-in-out infinite; }
+.cs-car.cs-jolt .cs-car-flip { animation: cs-jolt .4s ease-out; }
+.cs-flower { transform-box: fill-box; transform-origin: 30% 100%; animation: cs-flower 2.4s ease-in-out infinite; }
+.cs-car-flip.cs-squirt .cs-flower { animation: cs-flowerSquirt .25s ease-in-out 4 alternate; }
+
+/* Water squirting from the hood flower */
+.cs-car-flip::after {
+  content: ''; position: absolute; top: 4%; right: 6%; width: 12px; height: 12px; border-radius: 50%;
+  background: #7fd3ff; opacity: 0; pointer-events: none;
+  box-shadow: 14px -10px 0 -1px #7fd3ff, 26px -14px 0 -2px #a8e4ff, 38px -12px 0 -2px #7fd3ff, 50px -4px 0 -3px #a8e4ff;
+}
+.cs-side-r .cs-car-flip::after { right: auto; left: 6%; transform: scaleX(-1); --cs-sx: -1; }
+.cs-car-flip.cs-squirt::after { animation: cs-spray 1.2s ease-out 1; }
+
+.cs-total {
+  position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) scale(0);
+  width: calc(var(--cs-carw) * .3); height: calc(var(--cs-carw) * .3); border-radius: 50%;
+  background: #fff; border: 5px solid var(--ink); box-shadow: 0 5px 0 var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  font-size: calc(var(--cs-carw) * .2); font-weight: 700; color: var(--ink); pointer-events: none;
+  transition: transform .4s cubic-bezier(.3, 1.8, .5, 1);
+}
+.cs-total.cs-total-show { transform: translate(-50%, -50%) scale(1); }
+
+/* Pip the referee in the middle */
+.cs-mid {
+  flex: 0 0 auto; width: clamp(150px, 14vw, 210px); height: 100%; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 2vh;
+}
+.cs-pipwrap { position: relative; }
+.cs-pipwrap .pip { cursor: pointer; }
+.cs-sign {
+  margin-bottom: 10px; padding: 8px 18px; border-radius: 22px;
+  background: var(--gold); border: 5px solid var(--ink); box-shadow: 0 6px 0 var(--ink);
+  font-size: clamp(30px, 3vw, 44px); font-weight: 700; color: var(--ink); white-space: nowrap;
+  transform-origin: 50% 100%; animation: cs-signIn .5s cubic-bezier(.3, 1.8, .5, 1), cs-signWob 2s ease-in-out .5s infinite;
+}
+.cs-sign.cs-sign-fewer { background: #7fd3ff; }
+.cs-sign.cs-sign-hidden { visibility: hidden; animation: none; }
+.cs-sign-q { margin-left: 4px; color: var(--red); }
+
+/* Keyframes */
+@keyframes cs-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes cs-hop { from { transform: translateY(0) scale(1.06, .92); } to { transform: translateY(-26px) scale(.96, 1.05) rotate(4deg); } }
+@keyframes cs-armL { from { transform: rotate(0); } to { transform: rotate(70deg); } }
+@keyframes cs-armR { from { transform: rotate(0); } to { transform: rotate(-70deg); } }
+@keyframes cs-honk { 0% { transform: scale(1); } 40% { transform: scale(1.7); } 100% { transform: scale(1); } }
+@keyframes cs-squish { 0% { transform: scale(1); } 35% { transform: scale(1.1, .88); } 100% { transform: scale(1); } }
+@keyframes cs-lit { 0% { transform: scale(1); } 35% { transform: translateY(-14px) scale(1.15); } 100% { transform: scale(1.05); } }
+@keyframes cs-numIn { from { transform: translateX(-50%) scale(0); } to { transform: translateX(-50%) scale(1); } }
+@keyframes cs-bob { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-6px) rotate(1.5deg); } }
+@keyframes cs-idle { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, .985); } }
+@keyframes cs-jolt { 0% { transform: scale(1); } 30% { transform: scale(1.1, .9) translateX(6px); } 60% { transform: scale(.96, 1.05); } 100% { transform: scale(1); } }
+@keyframes cs-flower { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes cs-flowerSquirt { from { transform: rotate(-14deg) scale(1); } to { transform: rotate(10deg) scale(1.2); } }
+@keyframes cs-spray {
+  0% { opacity: 0; translate: 0 0; }
+  15% { opacity: 1; }
+  100% { opacity: 0; translate: calc(30px * var(--cs-sx, 1)) -50px; }
+}
+@keyframes cs-signIn { from { transform: scale(0) rotate(-20deg); } to { transform: scale(1) rotate(0); } }
+@keyframes cs-signWob { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+/* planks appear with the first clown on them */
+.cs-row::after { transform: scaleX(0); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.cs-row.cs-row-on::after { transform: scaleX(1); }
+
+/* ================================================================== v2: sums */
+/* Math rounds: slightly smaller cars/clowns so the equation + answer cards fit on top. */
+.cs-scene.cs-q {
+  --cs-ch: clamp(66px, 11.5vh, 112px);
+  --cs-carw: min(calc(var(--cs-ch) * 2.6), 21vw);
+}
+.cs-slot { position: relative; }
+
+.cs-top {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 6;
+  display: none; align-items: center; justify-content: center; gap: 40px;
+  padding: 60px 20px 0; pointer-events: none;
+}
+.cs-top.cs-top-on { display: flex; }
+.cs-top > * { pointer-events: auto; }
+.cs-eqwrap:empty { display: none; }
+.cs-eqwrap .equation { animation: popIn .5s cubic-bezier(.3, 1.8, .5, 1); }
+.cs-answers { gap: 34px; }
+.cs-card { min-width: 140px; cursor: pointer; user-select: none; animation: popIn .45s cubic-bezier(.3, 1.8, .5, 1) backwards; }
+.cs-card.cs-card-dim { opacity: .45; filter: grayscale(.6); }
+.cs-answers:empty { display: none; }
+
+.cs-peek {
+  width: 118px; height: 118px; border-radius: 50%; cursor: pointer; user-select: none;
+  background: var(--gold); border: 6px solid var(--ink); box-shadow: 0 8px 0 var(--ink);
+  display: grid; place-items: center; font-size: 64px; line-height: 1;
+  animation: popIn .45s cubic-bezier(.3, 1.8, .5, 1), cs-peekBob 1.8s ease-in-out .45s infinite;
+  transition: transform .15s ease;
+}
+.cs-peek:hover { transform: scale(1.12); box-shadow: 0 0 0 7px #fff, 0 0 0 12px var(--gold), 0 8px 0 var(--ink); }
+.cs-peek.cs-peek-hidden { display: none; }
+
+/* "how many MORE?" two-line sign */
+.cs-sign.cs-sign-two { text-align: center; line-height: 1; padding: 6px 16px 10px; }
+.cs-sign-small { display: block; font-size: .5em; margin-bottom: 2px; }
+
+/* ---- Line-up: two rows of clowns holding hands, one-to-one ---- */
+.cs-lineup {
+  position: absolute; left: 50%; z-index: 5; translate: -50% 0;
+  display: flex; align-items: flex-start; padding: 6px 16px 6px 8px; border-radius: 30px;
+  background: rgba(255, 244, 224, .6); border: 4px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 8px 24px rgba(61, 44, 78, .25);
+  animation: cs-luIn .35s ease-out;
+}
+.cs-lu-col { display: flex; flex-direction: column; align-items: center; }
+.cs-lu-cell {
+  position: relative; width: calc(var(--cs-cw) + 6px); height: calc(var(--cs-ch) + 12px);
+  display: flex; justify-content: center; align-items: flex-start;
+}
+.cs-lu-cell .cs-clown { flex: none; }
+.cs-lu-cell.cs-lu-on::after { /* each row's plank, striped in its car's colour */
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12px;
+  border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink);
+  background: repeating-linear-gradient(-45deg, var(--cs-row) 0 10px, #fff 10px 20px);
+  transform: scaleX(0); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1);
+}
+.cs-lu-t { --cs-row: var(--cs-top); }
+.cs-lu-b { --cs-row: var(--cs-bot); }
+.cs-lineup.cs-lu-planks .cs-lu-cell.cs-lu-on::after { transform: scaleX(1); }
+.cs-lu-cell.cs-lu-first::after { border-left: 3px solid var(--ink); border-radius: 8px 0 0 8px; }
+.cs-lu-cell.cs-lu-last::after { border-right: 3px solid var(--ink); border-radius: 0 8px 8px 0; }
+.cs-lu-cell.cs-lu-first.cs-lu-last::after { border-radius: 8px; }
+.cs-lu-gap { position: relative; width: 100%; height: 26px; }
+.cs-lu-link { /* the little hand-hold between partners */
+  position: absolute; left: 50%; top: -4px; bottom: -16px; width: 14px; margin-left: -7px; z-index: 0;
+  border: 3px solid var(--ink); border-radius: 8px;
+  background: linear-gradient(var(--cs-top), var(--cs-top) 50%, var(--cs-bot) 50%);
+  transform: scaleY(0); transform-origin: 50% 0; transition: transform .25s cubic-bezier(.3, 1.8, .5, 1);
+}
+.cs-lu-link::after {
+  content: '❤'; position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%);
+  font-size: 18px; line-height: 1; color: #ff2e4d; text-shadow: 0 0 2px #fff, 0 0 2px #fff;
+}
+.cs-lu-gap.cs-lu-linked .cs-lu-link { transform: scaleY(1); }
+.cs-lu-head .cs-lu-cell { width: calc(var(--cs-cw) * 1.25); align-items: center; }
+.cs-lu-badge { width: 100%; }
+.cs-lu-badge .cs-car-svg { width: 100%; height: auto; display: block; }
+
+/* The extras with no partner glow and wave */
+.cs-clown.cs-extra .cs-clown-in {
+  animation: cs-extraHop .6s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px var(--gold));
+}
+.cs-clown.cs-extra .cs-arm-r { transform-box: fill-box; transform-origin: 0 0; animation: cs-armR .3s ease-in-out infinite alternate; }
+.cs-clown.cs-extra.cs-lit .cs-clown-in { animation: cs-lit .7s ease-out; filter: drop-shadow(0 0 12px #fff) drop-shadow(0 0 8px var(--gold)); }
+.cs-clown.cs-extra.cs-dance .cs-clown-in { animation: cs-hop .55s ease-in-out infinite alternate; }
+
+/* Running in along the floor */
+.cs-clown.cs-running .cs-clown-in { animation: cs-run .18s ease-in-out infinite alternate; }
+
+/* ---- Magic curtain (hidden-objects stories) ---- */
+.cs-curtain { position: absolute; left: -20px; right: -20px; bottom: -4px; z-index: 5; pointer-events: none; transition: opacity .5s; }
+.cs-curtain.cs-curtain-gone { opacity: 0; }
+.cs-pelmet {
+  position: absolute; left: -10px; right: -10px; top: 0; height: 40px; z-index: 2;
+  background: linear-gradient(#b5212f, #e63946); border: 5px solid var(--ink); border-radius: 18px 18px 10px 10px;
+  box-shadow: 0 6px 0 rgba(61, 44, 78, .35);
+}
+.cs-pelmet::after { /* golden fringe */
+  content: ''; position: absolute; left: 6px; right: 6px; bottom: -14px; height: 14px;
+  background: radial-gradient(circle at 50% 0, var(--gold) 0 7px, transparent 7.5px) 0 0 / 20px 14px repeat-x;
+}
+.cs-pelmet-star {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 56px; height: 56px; border-radius: 50%; background: var(--gold); border: 4px solid var(--ink);
+  display: grid; place-items: center; font-size: 38px; font-weight: 700; color: var(--red);
+  box-shadow: 0 4px 0 var(--ink);
+}
+.cs-drape {
+  position: absolute; top: 26px; bottom: 0; width: 51%; pointer-events: auto; cursor: pointer;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .18), transparent 30%, rgba(255, 255, 255, .12) 55%, transparent 70%, rgba(0, 0, 0, .18)) 0 0 / 46px 100%,
+    #d62839;
+  border: 5px solid var(--ink);
+  transition: transform .75s cubic-bezier(.6, .05, .3, 1);
+}
+.cs-drape-l { left: 0; transform-origin: 0 50%; border-radius: 0 0 26px 14px; }
+.cs-drape-r { right: 0; transform-origin: 100% 50%; border-radius: 0 0 14px 26px; }
+.cs-curtain-open .cs-drape { transform: scaleX(.11); pointer-events: none; cursor: default; }
+
+/* Keyframes (v2) */
+@keyframes cs-peekBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+@keyframes cs-luIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cs-extraHop { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-14px) rotate(4deg); } }
+@keyframes cs-run { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-12px) rotate(8deg); } }
+
+/* Stories have only one car, so it can be a bit bigger. */
+.cs-scene.cs-q.cs-story { --cs-ch: clamp(70px, 12.5vh, 118px); --cs-carw: min(calc(var(--cs-ch) * 2.6), 26vw); }
+
+@media (max-height: 760px) {
+  .cs-top { padding-top: 52px; gap: 30px; }
+  .cs-scene.cs-q.cs-story { --cs-ch: clamp(66px, 11.5vh, 112px); }
+  .cs-card { min-width: 124px; }
+  .cs-peek { width: 104px; height: 104px; font-size: 56px; }
+}
+/* In sum rounds the cars aren't the answer targets: no dashed "pick me" frame. */
+.cs-scene.cs-q .cs-group:not(.cs-winner):not(.cs-counting) { border-color: transparent; background: transparent; }
+/* Pip steps back a little in sum rounds so the line-up fits above him. */
+.cs-scene.cs-q:not(.cs-story) .cs-pipwrap { transform: scale(.8); transform-origin: 50% 100%; }

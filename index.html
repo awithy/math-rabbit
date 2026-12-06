@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pip's Number Circus</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AA%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Color+Emoji&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/games/magichat.css">
+  <link rel="stylesheet" href="css/games/sumballoons.css">
+  <link rel="stylesheet" href="css/games/snacks.css">
+  <link rel="stylesheet" href="css/games/clownstories.css">
+  <link rel="stylesheet" href="css/games/jugglesums.css">
+  <link rel="stylesheet" href="css/games/sumparade.css">
+  <link rel="stylesheet" href="css/games/parade.css">
+  <link rel="stylesheet" href="css/games/balloons.css">
+  <link rel="stylesheet" href="css/games/juggle.css">
+  <link rel="stylesheet" href="css/games/elephant.css">
+  <link rel="stylesheet" href="css/games/clowncar.css">
+</head>
+<body>
+  <div id="app">
+    <div class="tent-bg" aria-hidden="true"></div>
+    <div class="bunting" aria-hidden="true"></div>
+
+    <!-- Top bar (visible during games) -->
+    <header id="topbar" hidden>
+      <button id="home-btn" class="icon-btn" title="Home (Esc)">🏠</button>
+      <div id="prompt" class="prompt" title="Hear it again">
+        <span id="prompt-text"></span>
+        <span class="prompt-speaker">🔊</span>
+      </div>
+      <div id="progress" class="progress" aria-label="progress"></div>
+    </header>
+
+    <main id="screen"></main>
+
+    <div id="caption" class="caption" aria-live="polite"></div>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+  </div>
+
+  <script src="js/core.js"></script>
+  <script src="js/pip.js"></script>
+  <!-- Games register themselves with Circus.registerGame(...) -->
+  <script src="js/games/magichat.js"></script>
+  <script src="js/games/sumballoons.js"></script>
+  <script src="js/games/snacks.js"></script>
+  <script src="js/games/clownstories.js"></script>
+  <script src="js/games/jugglesums.js"></script>
+  <script src="js/games/sumparade.js"></script>
+  <script src="js/games/parade.js"></script>
+  <script src="js/games/balloons.js"></script>
+  <script src="js/games/juggle.js"></script>
+  <script src="js/games/elephant.js"></script>
+  <script src="js/games/clowncar.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

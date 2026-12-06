@@ -1,0 +1,134 @@
+/* clowncar — prefix cc- */
+.cc-scene {
+  --cc-ch: clamp(78px, 14vh, 132px);                       /* clown height */
+  --cc-cw: min(calc(var(--cc-ch) * .74), 6.4vw);          /* clown width */
+  --cc-carw: min(calc(var(--cc-ch) * 2.6), 23vw);
+  position: absolute; inset: 0;
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 1.2vw; padding: 0 1.5vw 4vh;
+}
+.cc-slot { flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: center; height: 100%; }
+.cc-side { display: flex; align-items: flex-end; will-change: transform; }
+
+/* The big clickable target: planks of clowns + the car */
+.cc-group {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 12px 14px 6px; border-radius: 36px;
+  background: rgba(255, 255, 255, .14); border: 4px dashed rgba(255, 255, 255, .6);
+}
+.cc-group.is-focused { background: rgba(255, 244, 224, .45); border-style: solid; border-color: #fff; }
+.cc-group.cc-counting { background: rgba(255, 244, 224, .5); }
+.cc-group.cc-winner { background: rgba(6, 214, 160, .35); border-color: #fff; border-style: solid; }
+
+.cc-rows {
+  width: calc(var(--cc-cw) * 5 + 30px); height: calc((var(--cc-ch) + 12px) * 2);
+  display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start;
+}
+.cc-row {
+  position: relative; display: flex; justify-content: center; gap: 2px; padding: 0 8px 12px;
+}
+.cc-row::after { /* striped circus plank the clowns balance on */
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; border-radius: 8px;
+  border: 3px solid var(--ink);
+  background: repeating-linear-gradient(-45deg, var(--gold) 0 10px, var(--red) 10px 20px);
+  box-shadow: 0 4px 0 rgba(61, 44, 78, .35);
+}
+
+.cc-clown { position: relative; width: var(--cc-cw); height: var(--cc-ch); cursor: pointer; z-index: 1; }
+.cc-clown.cc-hidden { visibility: hidden; }
+.cc-clown-in { width: 100%; height: 100%; transform-origin: 50% 100%; animation: cc-sway 2.2s ease-in-out infinite; }
+.cc-clown-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cc-clown .cc-nose { transform-box: fill-box; transform-origin: center; }
+.cc-clown.cc-honked .cc-nose { animation: cc-honk .35s ease-out; }
+.cc-clown.cc-honked .cc-clown-in { animation: cc-squish .35s ease-out; }
+.cc-clown.cc-lit .cc-clown-in { animation: cc-lit .7s ease-out; filter: drop-shadow(0 0 10px #fff) drop-shadow(0 0 6px var(--gold)); }
+.cc-clown.cc-dance .cc-clown-in { animation: cc-hop .55s ease-in-out infinite alternate; }
+.cc-clown.cc-dance .cc-arm-l, .cc-clown.cc-dance .cc-arm-r { transform-box: fill-box; }
+.cc-clown.cc-dance .cc-arm-l { transform-origin: 100% 0; animation: cc-armL .3s ease-in-out infinite alternate; }
+.cc-clown.cc-dance .cc-arm-r { transform-origin: 0 0; animation: cc-armR .3s ease-in-out infinite alternate; }
+
+.cc-num {
+  position: absolute; left: 50%; top: -8px; transform: translateX(-50%);
+  min-width: 38px; height: 38px; padding: 0 6px; border-radius: 19px;
+  background: #fff; border: 3px solid var(--ink); box-shadow: 0 3px 0 var(--ink);
+  font-size: 24px; font-weight: 700; line-height: 32px; text-align: center; color: var(--ink);
+  animation: cc-numIn .35s cubic-bezier(.3, 1.8, .5, 1); pointer-events: none; z-index: 3;
+}
+
+/* Car */
+.cc-car { position: relative; width: var(--cc-carw); height: calc(var(--cc-carw) * 194 / 280); margin-top: -4px; }
+.cc-car-flip { width: 100%; height: 100%; transform-origin: 50% 90%; }
+.cc-car-svg { width: 100%; height: 100%; display: block; overflow: visible; transition: transform .4s ease-in-out; }
+.cc-side-r .cc-car-svg { transform: scaleX(-1); }
+.cc-side-l .cc-car.cc-turn .cc-car-svg { transform: scaleX(-1); }
+.cc-side-r .cc-car.cc-turn .cc-car-svg { transform: scaleX(1); }
+.cc-car-body { transform-box: view-box; transform-origin: 50% 90%; }
+.cc-wheel { transform-box: fill-box; transform-origin: center; }
+.cc-car.cc-driving .cc-wheel { animation: spin .45s linear infinite; }
+.cc-car.cc-driving .cc-car-body { animation: cc-bob .28s ease-in-out infinite alternate; }
+.cc-car.cc-park .cc-car-body { animation: cc-idle 1.6s ease-in-out infinite; }
+.cc-car.cc-jolt .cc-car-flip { animation: cc-jolt .4s ease-out; }
+.cc-flower { transform-box: fill-box; transform-origin: 30% 100%; animation: cc-flower 2.4s ease-in-out infinite; }
+.cc-car-flip.cc-squirt .cc-flower { animation: cc-flowerSquirt .25s ease-in-out 4 alternate; }
+
+/* Water squirting from the hood flower */
+.cc-car-flip::after {
+  content: ''; position: absolute; top: 4%; right: 6%; width: 12px; height: 12px; border-radius: 50%;
+  background: #7fd3ff; opacity: 0; pointer-events: none;
+  box-shadow: 14px -10px 0 -1px #7fd3ff, 26px -14px 0 -2px #a8e4ff, 38px -12px 0 -2px #7fd3ff, 50px -4px 0 -3px #a8e4ff;
+}
+.cc-side-r .cc-car-flip::after { right: auto; left: 6%; transform: scaleX(-1); --cc-sx: -1; }
+.cc-car-flip.cc-squirt::after { animation: cc-spray 1.2s ease-out 1; }
+
+.cc-total {
+  position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) scale(0);
+  width: calc(var(--cc-carw) * .3); height: calc(var(--cc-carw) * .3); border-radius: 50%;
+  background: #fff; border: 5px solid var(--ink); box-shadow: 0 5px 0 var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  font-size: calc(var(--cc-carw) * .2); font-weight: 700; color: var(--ink); pointer-events: none;
+  transition: transform .4s cubic-bezier(.3, 1.8, .5, 1);
+}
+.cc-total.cc-total-show { transform: translate(-50%, -50%) scale(1); }
+
+/* Pip the referee in the middle */
+.cc-mid {
+  flex: 0 0 auto; width: clamp(150px, 14vw, 210px); height: 100%; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 2vh;
+}
+.cc-pipwrap { position: relative; }
+.cc-pipwrap .pip { cursor: pointer; }
+.cc-sign {
+  margin-bottom: 10px; padding: 8px 18px; border-radius: 22px;
+  background: var(--gold); border: 5px solid var(--ink); box-shadow: 0 6px 0 var(--ink);
+  font-size: clamp(30px, 3vw, 44px); font-weight: 700; color: var(--ink); white-space: nowrap;
+  transform-origin: 50% 100%; animation: cc-signIn .5s cubic-bezier(.3, 1.8, .5, 1), cc-signWob 2s ease-in-out .5s infinite;
+}
+.cc-sign.cc-sign-fewer { background: #7fd3ff; }
+.cc-sign.cc-sign-hidden { visibility: hidden; animation: none; }
+.cc-sign-q { margin-left: 4px; color: var(--red); }
+
+/* Keyframes */
+@keyframes cc-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes cc-hop { from { transform: translateY(0) scale(1.06, .92); } to { transform: translateY(-26px) scale(.96, 1.05) rotate(4deg); } }
+@keyframes cc-armL { from { transform: rotate(0); } to { transform: rotate(70deg); } }
+@keyframes cc-armR { from { transform: rotate(0); } to { transform: rotate(-70deg); } }
+@keyframes cc-honk { 0% { transform: scale(1); } 40% { transform: scale(1.7); } 100% { transform: scale(1); } }
+@keyframes cc-squish { 0% { transform: scale(1); } 35% { transform: scale(1.1, .88); } 100% { transform: scale(1); } }
+@keyframes cc-lit { 0% { transform: scale(1); } 35% { transform: translateY(-14px) scale(1.15); } 100% { transform: scale(1.05); } }
+@keyframes cc-numIn { from { transform: translateX(-50%) scale(0); } to { transform: translateX(-50%) scale(1); } }
+@keyframes cc-bob { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-6px) rotate(1.5deg); } }
+@keyframes cc-idle { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, .985); } }
+@keyframes cc-jolt { 0% { transform: scale(1); } 30% { transform: scale(1.1, .9) translateX(6px); } 60% { transform: scale(.96, 1.05); } 100% { transform: scale(1); } }
+@keyframes cc-flower { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes cc-flowerSquirt { from { transform: rotate(-14deg) scale(1); } to { transform: rotate(10deg) scale(1.2); } }
+@keyframes cc-spray {
+  0% { opacity: 0; translate: 0 0; }
+  15% { opacity: 1; }
+  100% { opacity: 0; translate: calc(30px * var(--cc-sx, 1)) -50px; }
+}
+@keyframes cc-signIn { from { transform: scale(0) rotate(-20deg); } to { transform: scale(1) rotate(0); } }
+@keyframes cc-signWob { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+/* planks appear with the first clown on them */
+.cc-row::after { transform: scaleX(0); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.cc-row.cc-row-on::after { transform: scaleX(1); }
